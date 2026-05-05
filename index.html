@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بسطهالك - منصة الثانوية العامة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
+
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.8)), url('https://picsum.photos/id/1015/1920/1080') center/cover;
+        }
+        .card-hover { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-12px); box-shadow: 0 25px 50px -12px rgb(16 185 129 / 0.3); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .video-modal {
+            animation: modalFade 0.3s ease;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">ب</div>
+                    <span class="font-bold text-2xl">بسطهالك</span>
+                </div>
+
+                <div class="hidden md:flex gap-8 text-sm font-medium">
+                    <a href="#" onclick="navigateTo('home')" class="hover:text-emerald-600">الرئيسية</a>
+                    <a href="#" onclick="navigateTo('specialties')" class="hover:text-emerald-600">التخصصات</a>
+                    <a href="#" onclick="navigateTo('subjects')" class="hover:text-emerald-600">المواد</a>
+                    <a href="#" onclick="navigateTo('videos')" class="hover:text-emerald-600">فيديوهات الشرح</a>
+                    <a href="#" onclick="navigateTo('guidance')" class="hover:text-emerald-600">الإرشاد</a>
+                    <a href="#" onclick="navigateTo('exams')" class="hover:text-emerald-600">الامتحانات</a>
+                    <a href="#" onclick="navigateTo('library')" class="hover:text-emerald-600">المكتبة</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="showAuthModal()" class="px-6 py-2.5 border border-emerald-600 text-emerald-600 rounded-3xl hover:bg-emerald-50">تسجيل الدخول</button>
+                    <button onclick="toggleProfile()" class="w-9 h-9 bg-emerald-100 rounded-2xl flex items-center justify-center text-xl">👨‍🎓</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home -->
+    <section id="home" class="section active hero-bg h-screen flex items-center text-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h1 class="text-6xl md:text-7xl font-black mb-6">بسّطهالك..<br>نجاحك يبدأ من هنا</h1>
+            <p class="text-2xl mb-10">منصة متكاملة لطلاب الثانوية العامة 2026</p>
+            <button onclick="navigateTo('specialties')" class="bg-emerald-500 hover:bg-emerald-600 px-12 py-6 rounded-3xl text-xl font-bold">ابدأ رحلتك</button>
+        </div>
+    </section>
+
+    <!-- التخصصات -->
+    <section id="specialties" class="section py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">اختر تخصصك</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="specialtiesGrid"></div>
+        </div>
+    </section>
+
+    <!-- المواد -->
+    <section id="subjects" class="section py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-4">المواد الدراسية</h2>
+            <p id="specialtyTitle" class="text-center text-emerald-600 font-medium mb-12 text-xl"></p>
+            <div id="subjectsMessage" class="hidden text-center py-20"></div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="subjectsGrid"></div>
+        </div>
+    </section>
+
+    <!-- فيديوهات الشرح -->
+    <section id="videos" class="section py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-4">فيديوهات الشرح</h2>
+            <p class="text-center text-gray-600 mb-8">اختر المادة لتصفية الفيديوهات</p>
+            <div class="flex flex-wrap gap-3 justify-center mb-12" id="videoFilters"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="videosGrid"></div>
+        </div>
+    </section>
+
+    <!-- الإرشاد -->
+    <section id="guidance" class="section py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">الإرشاد الدراسي</h2>
+            <div class="grid md:grid-cols-2 gap-10">
+                <div class="bg-white p-10 rounded-3xl card-hover">
+                    <h3 class="text-2xl font-bold mb-6">نصائح ذهبية</h3>
+                    <ul class="space-y-5 text-gray-700">
+                        <li>• راجع يومياً ما درست</li>
+                        <li>• استخدم تقنية Feynman</li>
+                        <li>• حل امتحانات سابقة بانتظام</li>
+                        <li>• نام 8 ساعات يومياً</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-10 rounded-3xl card-hover">
+                    <h3 class="text-2xl font-bold mb-6">خطط دراسية</h3>
+                    <button onclick="createStudyPlan()" class="w-full py-5 bg-emerald-600 text-white rounded-3xl font-semibold hover:bg-emerald-700">إنشاء خطة دراسية مخصصة</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الامتحانات -->
+    <section id="exams" class="section py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">الامتحانات والنماذج</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="examsGrid"></div>
+        </div>
+    </section>
+
+    <!-- المكتبة -->
+    <section id="library" class="section py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">المكتبة الرقمية</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="libraryGrid"></div>
+        </div>
+    </section>
+
+    <!-- مشغل الفيديو -->
+    <div id="videoPlayerModal" class="hidden fixed inset-0 bg-black/90 z-[100] flex items-center justify-center">
+        <div class="video-modal bg-white rounded-3xl w-full max-w-4xl mx-4 overflow-hidden">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 id="modalVideoTitle" class="font-bold text-xl"></h3>
+                <button onclick="closeVideoModal()" class="text-4xl leading-none text-gray-500 hover:text-red-500">×</button>
+            </div>
+            <div class="aspect-video bg-black">
+                <iframe id="modalVideoFrame" width="100%" height="100%" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center">
+        <div class="bg-white rounded-3xl w-full max-w-md p-10 shadow-2xl">
+            <h2 id="authTitle" class="text-3xl font-bold text-center mb-8">تسجيل الدخول</h2>
+            <div class="flex border-b mb-8">
+                <button onclick="switchAuthTab(0)" id="loginTab" class="flex-1 pb-4 border-b-2 border-emerald-600 font-semibold">تسجيل الدخول</button>
+                <button onclick="switchAuthTab(1)" id="registerTab" class="flex-1 pb-4 text-gray-500">حساب جديد</button>
+            </div>
+            <div id="loginForm">
+                <input id="loginEmail" type="text" placeholder="البريد أو رقم الجوال" class="w-full p-4 rounded-2xl border mb-4">
+                <input id="loginPass" type="password" placeholder="كلمة المرور" class="w-full p-4 rounded-2xl border mb-6">
+                <button onclick="login()" class="w-full bg-emerald-600 text-white py-4 rounded-3xl font-semibold">دخول</button>
+            </div>
+            <div id="registerForm" class="hidden">
+                <input id="regName" type="text" placeholder="الاسم الكامل" class="w-full p-4 rounded-2xl border mb-4">
+                <input id="regPhone" type="tel" placeholder="رقم الجوال" class="w-full p-4 rounded-2xl border mb-4">
+                <input id="regPass" type="password" placeholder="كلمة المرور" class="w-full p-4 rounded-2xl border mb-6">
+                <button onclick="register()" class="w-full bg-emerald-600 text-white py-4 rounded-3xl font-semibold">إنشاء حساب</button>
+            </div>
+            <button onclick="hideAuthModal()" class="mt-6 text-gray-400 w-full py-3">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let currentSpecialty = null;
+        let currentFilter = 'all';
+
+        const specialties = [
+            { id: "science", name: "علمي علوم", icon: "🧪" },
+            { id: "math", name: "علمي رياضة", icon: "📐" },
+            { id: "literary", name: "أدبي", icon: "📖" }
+        ];
+
+        const subjectsData = {
+            science: ["فيزياء", "كيمياء", "أحياء", "رياضيات"],
+            math: ["رياضيات بحتة", "فيزياء", "كيمياء"],
+            literary: ["تاريخ", "جغرافيا", "فلسفة"]
+        };
+
+        const videoData = [
+            { id: 1, title: "شرح الفيزياء - الحركة", subject: "فيزياء", embed: "IeHSeFWbZ7I", channel: "حسام دكروني" },
+            { id: 2, title: "رياضيات بحتة - التفاضل", subject: "رياضيات", embed: "mW5CK0nY330", channel: "مستر محمود كرم" },
+            { id: 3, title: "الكيمياء العضوية", subject: "كيمياء", embed: "x0wE_PhMw5E", channel: "د. عبدالله حبشي" },
+            { id: 4, title: "أحياء - الوراثة", subject: "أحياء", embed: "aLe1W6xOsXA", channel: "عبدالرحمن رشدي" },
+            { id: 5, title: "تاريخ مصر الحديث", subject: "تاريخ", embed: "hXDSRwWH2BQ", channel: "شارع العلوم" },
+        ];
+
+        function navigateTo(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+
+            if (section === 'subjects') renderSubjects();
+            if (section === 'videos') { renderVideos(); renderFilters(); }
+        }
+
+        function renderSpecialties() {
+            const container = document.getElementById('specialtiesGrid');
+            container.innerHTML = specialties.map(s => `
+                <div onclick="selectSpecialty('${s.id}')" class="bg-white p-10 rounded-3xl card-hover text-center cursor-pointer">
+                    <div class="text-7xl mb-6">${s.icon}</div>
+                    <h3 class="text-2xl font-bold">${s.name}</h3>
+                </div>
+            `).join('');
+        }
+
+        function selectSpecialty(id) {
+            currentSpecialty = id;
+            document.getElementById('specialtyTitle').textContent = `تخصص: ${specialties.find(s => s.id === id).name}`;
+            navigateTo('subjects');
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subjectsGrid');
+            const message = document.getElementById('subjectsMessage');
+
+            if (!currentSpecialty) {
+                message.classList.remove('hidden');
+                message.innerHTML = `<p>يرجى اختيار التخصص أولاً</p><button onclick="navigateTo('specialties')" class="mt-4 bg-emerald-600 text-white px-8 py-3 rounded-3xl">اختر التخصص</button>`;
+                container.innerHTML = '';
+                return;
+            }
+            message.classList.add('hidden');
+            container.innerHTML = subjectsData[currentSpecialty].map(sub => `
+                <div class="bg-white p-8 rounded-3xl card-hover text-center">
+                    <div class="text-6xl mb-6">📘</div>
+                    <h4 class="font-bold text-xl">${sub}</h4>
+                    <button onclick="showToast('تم فتح مواد ${sub}')" class="mt-6 w-full py-3 bg-emerald-600 text-white rounded-2xl">عرض المحتوى</button>
+                </div>
+            `).join('');
+        }
+
+        function renderFilters() {
+            let html = `<button onclick="filterVideos('all')" class="px-6 py-2.5 rounded-3xl ${currentFilter === 'all' ? 'bg-emerald-600 text-white' : 'bg-white border'}">الكل</button>`;
+            const uniqueSubjects = [...new Set(videoData.map(v => v.subject))];
+            uniqueSubjects.forEach(sub => {
+                html += `<button onclick="filterVideos('${sub}')" class="px-6 py-2.5 rounded-3xl ${currentFilter === sub ? 'bg-emerald-600 text-white' : 'bg-white border'}">${sub}</button>`;
+            });
+            document.getElementById('videoFilters').innerHTML = html;
+        }
+
+        function filterVideos(subject) {
+            currentFilter = subject;
+            renderVideos();
+            renderFilters();
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('videosGrid');
+            const filtered = currentFilter === 'all' ? videoData : videoData.filter(v => v.subject === currentFilter);
+
+            container.innerHTML = filtered.map(video => `
+                <div onclick="playVideo('${video.embed}', '${video.title}')" class="bg-white rounded-3xl overflow-hidden card-hover cursor-pointer group">
+                    <div class="relative">
+                        <img src="https://img.youtube.com/vi/${video.embed}/maxresdefault.jpg" class="w-full h-48 object-cover">
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <i class="fa-solid fa-play text-white text-5xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-lg leading-tight mb-2">${video.title}</h4>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-emerald-600">${video.subject}</span>
+                            <span class="text-gray-500">${video.channel}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playVideo(embedId, title) {
+            document.getElementById('modalVideoTitle').textContent = title;
+            document.getElementById('modalVideoFrame').src = `https://www.youtube.com/embed/${embedId}?autoplay=1`;
+            document.getElementById('videoPlayerModal').classList.remove('hidden');
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('videoPlayerModal');
+            modal.classList.add('hidden');
+            document.getElementById('modalVideoFrame').src = '';
+        }
+
+        function renderExams() {
+            const exams = ["امتحان فيزياء 2025", "امتحان رياضيات بحتة", "امتحان كيمياء", "امتحان أحياء"];
+            document.getElementById('examsGrid').innerHTML = exams.map(ex => `
+                <div class="bg-white p-8 rounded-3xl card-hover">
+                    <h4 class="font-bold">${ex}</h4>
+                    <button onclick="showToast('جاري تحميل ${ex}...')" class="mt-6 w-full py-4 bg-emerald-600 text-white rounded-2xl">تحميل</button>
+                </div>
+            `).join('');
+        }
+
+        function renderLibrary() {
+            const books = ["ملزمة فيزياء", "شرح رياضيات", "مراجعة أحياء", "كتاب امتحانات سابقة"];
+            document.getElementById('libraryGrid').innerHTML = books.map(book => `
+                <div class="bg-white p-8 rounded-3xl card-hover text-center">
+                    <div class="text-5xl mb-4">📕</div>
+                    <h4 class="font-bold">${book}</h4>
+                    <button onclick="showToast('جاري فتح ${book}')" class="mt-6 w-full py-3 border border-emerald-600 text-emerald-600 rounded-2xl">فتح</button>
+                </div>
+            `).join('');
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-8 py-4 rounded-3xl shadow-2xl z-[200]';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showAuthModal() { document.getElementById('authModal').classList.remove('hidden'); switchAuthTab(0); }
+        function hideAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        function switchAuthTab(tab) {
+            if (tab === 0) {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('authTitle').textContent = "تسجيل الدخول";
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+                document.getElementById('authTitle').textContent = "إنشاء حساب جديد";
+            }
+        }
+        function login() { isLoggedIn = true; hideAuthModal(); showToast("✅ تم تسجيل الدخول بنجاح"); }
+        function register() { isLoggedIn = true; hideAuthModal(); showToast("✅ تم إنشاء الحساب بنجاح"); }
+        function toggleProfile() { isLoggedIn ? showToast("👋 مرحبا بعودتك!") : showAuthModal(); }
+        function createStudyPlan() { showToast("📅 تم إنشاء خطة دراسية مخصصة"); }
+
+        window.onload = () => {
+            renderSpecialties();
+            renderExams();
+            renderLibrary();
+            navigateTo('home');
+            showToast("🎉 مرحبا بك في بسطهالك");
+        };
+    </script>
+</body>
+</html>
